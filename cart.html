@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Your Cart - Sriram Jewellers</title>
+  <style>
+    body {
+      font-family: 'Georgia', serif;
+      background: #fffaf0;
+      margin: 0;
+      padding: 30px;
+      color: #5b4636;
+    }
+
+    h1 {
+      text-align: center;
+      color: #b48829;
+      font-size: 2.2rem;
+      margin-bottom: 40px;
+      letter-spacing: 1px;
+    }
+
+    .cart-container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: #fff8e1;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+      padding: 30px;
+      border: 2px solid #e1c58f;
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px dashed #d4b26c;
+      padding: 20px 0;
+    }
+
+    .item-details {
+      flex: 1;
+    }
+
+    .item-details h2 {
+      margin: 0 0 8px;
+      font-size: 1.3rem;
+      color: #a67c00;
+    }
+
+    .item-details p {
+      margin: 4px 0;
+      font-size: 1rem;
+      color: #5b4636;
+    }
+
+    .remove-btn {
+      background-color: #ff5c5c;
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .remove-btn:hover {
+      background-color: #e04444;
+    }
+
+    .empty-message {
+      text-align: center;
+      color: #9a7b4f;
+      font-size: 1.15rem;
+      padding: 60px 0;
+    }
+
+    .btn {
+      display: inline-block;
+      margin-top: 30px;
+      background: linear-gradient(to right, #d4af37, #b8860b);
+      color: white;
+      padding: 12px 24px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: bold;
+      transition: background 0.3s ease;
+    }
+
+    .btn:hover {
+      background: linear-gradient(to right, #b8860b, #d4af37);
+    }
+
+    .btn.secondary {
+      background: #a67c00;
+      margin-right: 10px;
+    }
+
+    .btn.secondary:hover {
+      background: #996515;
+    }
+
+    @media (max-width: 600px) {
+      .cart-item {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .item-details {
+        margin-bottom: 10px;
+      }
+
+      .btn, .remove-btn {
+        display: block;
+        width: 100%;
+        text-align: center;
+        margin-bottom: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Your Sriram Jewellers Cart</h1>
+  <div class="cart-container" id="cartContainer"></div>
+
+  <script>
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+    const container = document.getElementById('cartContainer');
+
+    function renderCart() {
+      container.innerHTML = '';
+
+      if (cart.length === 0) {
+        container.innerHTML = '<div class="empty-message">Your cart is empty. Add some sparkling pieces to shine!</div>';
+        return;
+      }
+
+      cart.forEach((item, index) => {
+        const div = document.createElement('div');
+        div.className = 'cart-item';
+        div.innerHTML = `
+          <div class="item-details">
+            <h2>${item.item}</h2>
+            <p><strong>Carat:</strong> ${item.carat}</p>
+            <p><strong>Wastage:</strong> ${item.wastage}%</p>
+          </div>
+          <button class="remove-btn" onclick="removeItem(${index})">Remove</button>
+        `;
+        container.appendChild(div);
+      });
+
+      const btnContainer = document.createElement('div');
+      btnContainer.style.textAlign = 'right';
+
+      const backBtn = document.createElement('a');
+      backBtn.href = 'diamond collections.html';
+      backBtn.className = 'btn secondary';
+      backBtn.innerText = '← Continue Shopping';
+      btnContainer.appendChild(backBtn);
+
+      const payBtn = document.createElement('a');
+      payBtn.href = 'bills.html';
+      payBtn.className = 'btn';
+      payBtn.innerText = '💳 Pay Now';
+      btnContainer.appendChild(payBtn);
+
+      container.appendChild(btnContainer);
+    }
+
+    function removeItem(index) {
+      cart.splice(index, 1);
+      localStorage.setItem('cart', JSON.stringify(cart));
+      renderCart();
+    }
+
+    renderCart();
+  </script>
+
+</body>
+</html>

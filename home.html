@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SRIRAM JEWELLERS</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            text-align: center;
+            background-color: #f8f8f8;
+        }
+
+        h1 {
+            background: #d4af37;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            display: inline-block;
+            margin-top: 20px;
+        }
+
+        .category-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .category {
+            width: 160px;
+            border-radius: 10px;
+            box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+
+        .category:hover {
+            transform: scale(1.1);
+            box-shadow: 0px 6px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        #price {
+            font-size: 22px;
+            font-weight: bold;
+            margin-top: 20px;
+            padding: 10px;
+            background: #d4af37;
+            color: white;
+            display: inline-block;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Jewellery Collections</h1>
+
+    <div class="category-container">
+        <img src="image/8.jpg" class="category" onclick="calculatePrice('rings')" alt="Ring">
+        <img src="image/5.jpg" class="category" onclick="calculatePrice('necklaces')" alt="Necklace">
+        <img src="image/1.jpg" class="category" onclick="calculatePrice('bangles')" alt="Bangle">
+        <img src="image/CH-928725-1.jpg" class="category" onclick="calculatePrice('chains')" alt="Chain">
+        <img src="image/gold ear.jpg" class="category" onclick="calculatePrice('studs')" alt="Stud">
+        <img src="image/download.jpg" class="category" onclick="calculatePrice('aaram')" alt="Aaram">
+    </div>
+
+    <h2 id="price"></h2>
+
+    <script>
+        const jewelryData = {
+            rings: { name: "Gold Ring", weight: 5, material: "gold" },
+            necklaces: { name: "Gold Necklace", weight: 20, material: "gold" },
+            bangles: { name: "Gold Bangle", weight: 10, material: "gold" },
+            chains: { name: "Gold Chain", weight: 12, material: "gold" },
+            studs: { name: "Diamond Stud", weight: 6, material: "diamond" },
+            aaram: { name: "Aaram Necklace", weight: 25, material: "gold" }
+        };
+
+        function calculatePrice(category) {
+            let selectedJewelry = jewelryData[category];
+
+            fetch("/calculate", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(selectedJewelry)
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById("price").innerText = "Price: $" + data.price;
+            })
+            .catch(error => console.error("Error calculating price:", error));
+        }
+    </script>
+
+</body>
+</html>

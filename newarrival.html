@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Arrivals</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #fafafa;
+            color: #333;
+        }
+        header {
+            background-color: #d4af37;
+            padding: 20px;
+            text-align: center;
+            color: white;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 2rem;
+        }
+        .new-arrivals {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 20px;
+        }
+        .item {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .item img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        .item h3 {
+            margin: 10px 0;
+            font-size: 1.1rem;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>New Arrivals</h1>
+</header>
+
+<section class="new-arrivals">
+    <!-- Item 1 -->
+    <div class="item">
+        <img src="image/gold ear.jpg" alt="Gold Earrings">
+        <h3>Gold Earrings</h3>
+    </div>
+
+    <!-- Item 2 -->
+    <div class="item">
+        <img src="image/silver plate.jpg" alt="silver plate">
+        <h3>silver plate</h3>
+    </div>
+
+    <!-- Item 3 -->
+    <div class="item">
+        <img src="image/silver chain.jpg" alt="Silver chain">
+        <h3>Silver chain</h3>
+    </div>
+
+    <!-- Item 4 -->
+    <div class="item">
+        <img src="image/gem.jpg" alt="Gemstone">
+        <h3>Gemstone</h3>
+    </div>
+</section>
+
+</body>
+</html>

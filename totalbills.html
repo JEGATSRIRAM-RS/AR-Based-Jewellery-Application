@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Billing Summary Drill-Down</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 30px;
+      background: #f4f4f4;
+    }
+    h2 {
+      color: #333;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    th, td {
+      border: 1px solid #aaa;
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+    }
+    th {
+      background-color: #d4af37;
+      color: white;
+    }
+    td:hover {
+      background-color: #fceabb;
+    }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
+</head>
+<body>
+
+<h2>Billing Summary</h2>
+
+<input type="file" id="fileInput" accept=".json,.pdf" />
+<p>Upload a <strong>JSON</strong> or <strong>PDF</strong> bill file.<br>
+PDF must contain lines like <em>"Date: yyyy-mm-dd"</em> and <em>"Total: amount"</em>.</p>
+
+<div id="summaryOutput"></div>
+
+<script>
+let billData = [];
+
+document.getElementById('fileInput').addEventListener('change', function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const extension = file.name.split('.').pop().toLowerCase();
+
+  if (extension === 'json') {
+    const reader = new FileReader();
+    reader.onload = function(event) {
+      billData = JSON.parse(event.target.result);
+      displayFinancialYears(billData);
+    };
+    reader.readAsText(file);
+  } else if (extension === 'pdf') {
+    const reader = new FileReader();
+    reader.onload = async function(event) {
+      const typedarray = new Uint8Array(event.target.result);
+      const pdf = await pdfjsLib.getDocument({ data: typedarray }).promise;
+      let text = "";
+
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        const pageText = content.items.map(item => item.str).join(" ");
+        text += pageText + "\n";
+      }
+
+      billData = parseBillsFromText(text);
+      displayFinancialYears(billData);
+    };
+    reader.readAsArrayBuffer(file);
+  } else {
+    alert("Unsupported file format. Upload JSON or PDF.");
+  }
+});
+
+function parseBillsFromText(text) {
+  const lines = text.split("\n");
+  const bills = [];
+
+  const dateRegex = /Date[:\s]+(\d{4}-\d{2}-\d{2})/i;
+  const totalRegex = /Total[:\s]+₹?([\d,.]+)/i;
+
+  for (let line of lines) {
+    const dateMatch = line.match(dateRegex);
+    const totalMatch = line.match(totalRegex);
+
+    if (dateMatch && totalMatch) {
+      bills.push({
+        date: dateMatch[1],
+        total: parseFloat(totalMatch[1].replace(/,/g, ''))
+      });
+    }
+  }
+  return bills;
+}
+
+function displayFinancialYears(bills) {
+  const yearMap = {};
+
+  for (const bill of bills) {
+    const date = new Date(bill.date);
+    const fyYear = date.getMonth() + 1 >= 4 ? date.getFullYear() : date.getFullYear() - 1;
+    const fyKey = `${fyYear}-${fyYear + 1}`;
+    yearMap[fyKey] = (yearMap[fyKey] || 0) + bill.total;
+  }
+
+  const rows = Object.entries(yearMap)
+    .sort()
+    .map(([year, total]) => `<tr onclick="showMonths('${year}')"><td>${year}</td><td>₹${total.toFixed(2)}</td></tr>`)
+    .join('');
+
+  document.getElementById('summaryOutput').innerHTML = `
+    <h3>Financial Year Totals (Click to view months)</h3>
+    <table><tr><th>Financial Year</th><th>Total</th></tr>${rows}</table>`;
+}
+
+function showMonths(fy) {
+  const [startYear, endYear] = fy.split('-').map(Number);
+  const monthMap = {};
+
+  for (const bill of billData) {
+    const date = new Date(bill.date);
+    const fyCheck = date.getMonth() + 1 >= 4 ? date.getFullYear() : date.getFullYear() - 1;
+    if (fyCheck !== startYear) continue;
+
+    const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+    monthMap[monthKey] = (monthMap[monthKey] || 0) + bill.total;
+  }
+
+  const rows = Object.entries(monthMap)
+    .sort()
+    .map(([month, total]) => `<tr onclick="showDays('${month}')"><td>${month}</td><td>₹${total.toFixed(2)}</td></tr>`)
+    .join('');
+
+  document.getElementById('summaryOutput').innerHTML = `
+    <h3>Months in Financial Year ${fy} (Click to view days)</h3>
+    <table><tr><th>Month</th><th>Total</th></tr>${rows}</table>
+    <button onclick="displayFinancialYears(billData)">← Back to Years</button>`;
+}
+
+function showDays(monthKey) {
+  const dayMap = {};
+
+  for (const bill of billData) {
+    const date = new Date(bill.date);
+    const billMonth = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+    if (billMonth !== monthKey) continue;
+
+    const dayKey = date.toISOString().slice(0, 10);
+    dayMap[dayKey] = (dayMap[dayKey] || 0) + bill.total;
+  }
+
+  const rows = Object.entries(dayMap)
+    .sort()
+    .map(([day, total]) => `<tr><td>${day}</td><td>₹${total.toFixed(2)}</td></tr>`)
+    .join('');
+
+  document.getElementById('summaryOutput').innerHTML = `
+    <h3>Daily Totals for ${monthKey}</h3>
+    <table><tr><th>Date</th><th>Total</th></tr>${rows}</table>
+    <button onclick="showMonths('${getFinancialYear(monthKey)}')">← Back to Months</button>`;
+}
+
+function getFinancialYear(monthKey) {
+  const [year, month] = monthKey.split('-').map(Number);
+  const fyStart = month >= 4 ? year : year - 1;
+  return `${fyStart}-${fyStart + 1}`;
+}
+</script>
+
+</body>
+</html>

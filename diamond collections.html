@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Diamond Collection - Sriram Jewels</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 20px;
+      background-color: #f4f4f9;
+    }
+
+    h1 {
+      text-align: center;
+      color: #6a1b9a;
+    }
+
+    .collection {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+    }
+
+    .card {
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      overflow: hidden;
+      width: 300px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .card:hover {
+      transform: scale(1.02);
+    }
+
+    .card img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+    }
+
+    .card-body {
+      padding: 15px;
+    }
+
+    .card-body h3 {
+      margin: 0 0 10px;
+      font-size: 1.25rem;
+      color: #333;
+    }
+
+    .card-body p {
+      margin: 5px 0;
+      color: #555;
+    }
+
+    .wastage {
+      color: #c0392b;
+      font-weight: bold;
+    }
+
+    .view-cart {
+      display: block;
+      margin: 20px auto;
+      text-align: center;
+      background: #8e44ad;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 8px;
+      text-decoration: none;
+      width: 160px;
+    }
+
+    /* Modal Styles */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+      z-index: 1000;
+      width: 320px;
+      text-align: center;
+    }
+
+    .modal h2 {
+      margin-top: 0;
+      color: #333;
+    }
+
+    .modal p {
+      margin: 5px 0;
+      color: #555;
+    }
+
+    .close-btn {
+      margin-top: 10px;
+      background: #c0392b;
+      color: white;
+      padding: 5px 10px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Diamond Collection</h1>
+
+  <a href="cart.html" class="view-cart">🛒 View Cart</a>
+
+  <div class="collection">
+    <!-- Diamond 1 -->
+    <div class="card" onclick="calculateCost('Diamond Necklace', 6.0, 14, this)" data-quantity="5">
+      <img src="image/dia nec.jpg" alt="Diamond Necklace">
+      <div class="card-body">
+        <h3>Diamond Necklace</h3>
+        <p><strong>Carat:</strong> 6.0</p>
+        <p><strong>Wastage:</strong> <span class="wastage">14%</span></p>
+      </div>
+    </div>
+
+    <!-- Diamond 2 -->
+    <div class="card" onclick="calculateCost('Diamond Bracelet', 3.5, 10, this)" data-quantity="0">
+      <img src="image/dia bra.jpg" alt="Diamond Bracelet">
+      <div class="card-body">
+        <h3>Diamond Bracelet</h3>
+        <p><strong>Carat:</strong> 3.5</p>
+        <p><strong>Wastage:</strong> <span class="wastage">10%</span></p>
+      </div>
+    </div>
+
+    <!-- Diamond 3 -->
+    <div class="card" onclick="calculateCost('Diamond Ring', 0.8, 6, this)" data-quantity="2">
+      <img src="image/dia ring.jpg" alt="Diamond Ring">
+      <div class="card-body">
+        <h3>Diamond Ring</h3>
+        <p><strong>Carat:</strong> 0.8</p>
+        <p><strong>Wastage:</strong> <span class="wastage">6%</span></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cost Modal -->
+  <div id="costModal" class="modal">
+    <h2>Cost Details</h2>
+    <p id="modalContent"></p>
+    <button class="close-btn" onclick="document.getElementById('costModal').style.display='none'">Close</button>
+  </div>
+
+  <!-- Stock Modal -->
+  <div id="stockModal" class="modal">
+    <h2>Item Not Available</h2>
+    <p>This item is currently out of stock and will be delivered in 15 days.</p>
+    <button class="close-btn" onclick="document.getElementById('stockModal').style.display='none'">Close</button>
+  </div>
+
+  <script>
+    function calculateCost(item, carat, wastage, element) {
+      const quantity = parseInt(element.getAttribute('data-quantity'));
+      const cart = JSON.parse(localStorage.getItem('cart')) || [];
+      cart.push({ item, carat, wastage });
+      localStorage.setItem('cart', JSON.stringify(cart));
+
+      if (quantity <= 0) {
+        document.getElementById('stockModal').style.display = 'block';
+        return;
+      }
+
+      // Fetch cost from server
+      fetch('/calculate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ item, carat, wastage })
+      })
+      .then(response => response.json())
+      .then(data => {
+        let modal = document.getElementById("costModal");
+        document.getElementById("modalContent").innerHTML =
+          `<strong>Item:</strong> ${item} <br>
+          <strong>Material Cost:</strong> ₹${data.material_cost} <br>
+          <strong>Wastage Cost:</strong> ₹${data.wastage_cost} <br>
+          <strong>Making Charge:</strong> ₹${data.making_charge} <br>
+          <strong>GST:</strong> ₹${data.gst} <br>
+          <strong>Total Cost:</strong> <b>₹${data.total_cost}</b>`;
+        modal.style.display = "block";
+      })
+      .catch(error => {
+        alert("Error calculating cost. Please try again.");
+        console.error('Error:', error);
+      });
+    }
+  </script>
+
+</body>
+</html>
